@@ -31,16 +31,28 @@ This project was built from scratch and demonstrates advanced techniques in mode
 ## Local Setup
 
 1. **Clone the repository and install dependencies:**
-   Ensure you have Node.js and Python 3.10+ installed.
+   Ensure you have Node.js, Python 3.11, and Git LFS installed. Clone with Git LFS enabled so the trained model chunks are downloaded. If you already cloned without them, run `git lfs pull` from the repository root. Rebuild the exact checkpoint before starting the backend:
 
-2. **Environment Configuration:**
-   Copy `.env.example` to `.env` and configure your API keys:
-   ```env
-   GROQ_API_KEY=your_groq_api_key_here
+   ```bash
+   python scripts/restore_model.py
    ```
 
-3. **Train / Load the Vision Model:**
-   To train the CLIP model using LoRA:
+   ```bash
+   python -m venv .venv
+   # Activate .venv, then:
+   pip install -r backend/requirements.txt
+   cd frontend && npm ci && cd ..
+   ```
+
+2. **Environment Configuration:**
+   Copy `.env.example` to `.env` and add your own Groq API key:
+   ```env
+   GROQ_API_KEY=your_groq_api_key_here
+   GEOAI_ENABLE_CLIP=1
+   ```
+
+3. **Vision model:**
+   The trained model chunks in `backend/model/saved/` are stored with Git LFS. The restore script checks the rebuilt checkpoint's SHA-256 hash. The model is loaded when `GEOAI_ENABLE_CLIP=1`. The Country211 dataset is only needed to train or evaluate the model. To retrain with that dataset:
    ```bash
    python -m backend.model.train --dataset-root ./data/country211
    ```
